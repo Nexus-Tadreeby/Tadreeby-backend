@@ -38,13 +38,32 @@ async function bootstrap() {
   //   optionsSuccessStatus: 200,
   // });
 
+
+
   app.enableCors({
-    origin: true,
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+    origin: [
+      'http://localhost:5173',
+      'https://tadreeby-online.vercel.app',
+    ],
     credentials: true,
-    optionsSuccessStatus: 200,
+    methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'x-workspace-id'],
+    exposedHeaders: ['Content-Length', 'X-Request-Id'],
+    maxAge: 86400,
   });
+
+
+
+
+
+
+  // app.enableCors({
+  //   origin: true,
+  //   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
+  //   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+  //   credentials: true,
+  //   optionsSuccessStatus: 200,
+  // });
 
   const config = new DocumentBuilder()
     .setTitle('Tadreeby API')
