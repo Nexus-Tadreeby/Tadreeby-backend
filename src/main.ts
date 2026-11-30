@@ -6,6 +6,7 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.useGlobalFilters(new AllExceptionsFilter());
+  app.setGlobalPrefix('api/v1');
   // app.use(bodyParser.json({ limit: '10mb' }));
   // app.use(bodyParser.urlencoded({ limit: '10mb', extended: true }));
 
@@ -74,8 +75,8 @@ async function bootstrap() {
 
   try {
     const document = SwaggerModule.createDocument(app, config);
-    SwaggerModule.setup('api', app, document);
-    console.log(' Swagger enabled successfully at /api');
+    SwaggerModule.setup('/api/v1/docs', app, document);
+    console.log(' Swagger enabled successfully at /api/v1/docs');
   } catch (error) {
     console.error('Swagger setup failed:', error instanceof Error ? error.message : String(error));
   }
@@ -88,7 +89,7 @@ async function bootstrap() {
   const port = process.env.PORT || 6060;
   await app.listen(port);
 
-  console.log(`Swagger API on http://localhost:${port}/api`);
+  console.log(`Swagger API on http://localhost:${port}/api/v1/docs`);
 
   // console.log(`Server running on http://localhost:${port}/api`);
   // console.log(`Swagger at http://localhost:${port}/docs`);
