@@ -30,6 +30,7 @@ import { AuditModule } from './modules/audit/audit.module';
 import { UniversityAdminModule } from './modules/university/admin/university-admin.module';
 import { UniversitySupervisorModule } from './modules/university/supervisor/university-supervisor.module';
 import { FilesModule } from './modules/files/files.module';
+import { MajorsModule } from './modules/majors/majors.module';
 
 @Module({
   imports: [
@@ -61,6 +62,7 @@ import { FilesModule } from './modules/files/files.module';
     UniversitySupervisorModule,
     CompanyTrainerModule,
     FilesModule,
+    MajorsModule,
   ],
 
   controllers: [AppController],

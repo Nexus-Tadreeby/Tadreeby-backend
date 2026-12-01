@@ -201,7 +201,8 @@ export type AuthUserResponse = {
     userId: number;
     universityId: number;
     studentNumber: number;
-    major: string | null;
+    // major: string | null;
+    majorId: number | null; 
     academicYear: number | null;
     gpa: number | null;
     cvUrl: string | null;

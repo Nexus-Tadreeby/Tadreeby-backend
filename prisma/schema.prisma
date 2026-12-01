@@ -271,10 +271,28 @@ model University {
 
   users                 User[]
   // internships Internship[]
+  majors                Major[]
   students              StudentProfile[]
   supervisors           UniversitySupervisorProfile[]
   auditLogs             UniversityAuditLog[]
   internshipSupervisors InternshipSupervisor[]
+}
+
+// ! Major Model
+
+model Major {
+  id           Int      @id @default(autoincrement())
+  name         String
+  universityId Int
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  university      University       @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  studentProfiles StudentProfile[]
+
+  @@unique([universityId, name])
+  @@index([universityId, isActive])
 }
 
 //! University log model(tracker)
@@ -339,7 +357,8 @@ model StudentProfile {
   userId               Int                   @id
   universityId         Int
   studentNumber        BigInt
-  major                String?
+  // major                String?
+  majorId              Int?
   academicYear         Int?
   gpa                  Float?
   cvUrl                String?
@@ -359,6 +378,7 @@ model StudentProfile {
 
   user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   university University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  majorRecord          Major?                @relation(fields: [majorId], references: [id], onDelete: SetNull)
 
   @@unique([studentNumber, universityId])
   @@index([studentNumber])
@@ -528,6 +548,7 @@ model Application {
   opportunity TrainingOpportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
   student     StudentProfile      @relation(fields: [studentId], references: [userId], onDelete: Cascade)
 
+  @@unique([opportunityId, studentId])
   @@index([opportunityId])
   @@index([studentId])
   @@index([status])
@@ -749,12 +770,12 @@ model Task {
   title        String
   description  String?
 
-  category     String?
-  difficulty   TaskDifficulty @default(INTERMEDIATE)
-  skills       String[]
-  instructions String?
-  deliverables String[]
-
+  category                String?
+  difficulty              TaskDifficulty   @default(INTERMEDIATE)
+  skills                  String[]
+  instructions            String?
+  deliverables            String[]
+  techStack               String[]
   startDate               DateTime?
   deadline                DateTime?
   acceptedSubmissionTypes SubmissionType[] @default([])
@@ -764,6 +785,8 @@ model Task {
   publishedAt       DateTime?
   createdById       Int?
   updatedById       Int?
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime?             @updatedAt
 
   status           TaskStatus @default(TODO)
   badge            TaskBadge?
@@ -776,7 +799,6 @@ model Task {
   internship         Internship            @relation(fields: [internshipId], references: [id], onDelete: Cascade)
   evaluationCriteria EvaluationCriterion[]
   taskAttachments    TaskAttachment[]
-  
 
   @@index([internshipId])
   @@index([publicationStatus])
@@ -787,11 +809,11 @@ model Task {
 model TaskAttachment {
   id          Int      @id @default(autoincrement())
   taskId      Int
-  fileName    String 
-  fileUrl     String 
+  fileName    String
+  fileUrl     String
   fileSize    Int
-  mimeType    String 
-  description String? 
+  mimeType    String
+  description String?
   createdAt   DateTime @default(now())
 
   task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
@@ -800,10 +822,11 @@ model TaskAttachment {
 }
 
 model EvaluationCriterion {
-  id     Int    @id @default(autoincrement())
-  taskId Int
-  name   String
-  weight Int
+  id          Int     @id @default(autoincrement())
+  taskId      Int
+  name        String
+  description String?
+  weight      Int
 
   task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
 
@@ -813,9 +836,13 @@ model EvaluationCriterion {
 // ! Task Submission Model
 
 model TaskSubmission {
-  id          Int      @id @default(autoincrement())
-  taskId      Int
-  studentId   Int
+  id        Int     @id @default(autoincrement())
+  taskId    Int
+  studentId Int
+  repoUrl   String?
+  liveUrl   String?
+  files     Json?
+
   fileUrl     String?
   score       Float?
   feedback    String?
@@ -866,6 +893,7 @@ model Attendance {
   internship Internship     @relation(fields: [internshipId], references: [id], onDelete: Cascade)
   student    StudentProfile @relation(fields: [studentId], references: [userId], onDelete: Cascade)
 
+  @@unique([internshipId, studentId, date])
   @@index([internshipId])
   @@index([studentId])
   @@index([internshipId, date])

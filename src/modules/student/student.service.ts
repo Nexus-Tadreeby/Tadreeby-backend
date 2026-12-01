@@ -60,6 +60,7 @@ export class StudentService {
           universityId: dto.universityId,
           studentNumber: BigInt(dto.studentNumber),
           major: dto.major,
+          // major: dto.major,
           // verificationDocument: dto.verificationDocument,
           verificationDocument: verificationFileName,
           approvalStatus: StudentApprovalStatus.PENDING,
