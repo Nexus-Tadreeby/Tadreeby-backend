@@ -15,6 +15,7 @@ import {
 import {
   ApiBearerAuth,
   ApiOperation,
+  ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
 
@@ -54,6 +55,13 @@ export class MajorsController {
   @Get()
   @IsPublic(true)
   @ApiOperation({ summary: 'Get active majors by university' })
+  @ApiQuery({
+    name: 'universityId',
+    required: true,
+    type: Number,
+    example: 1,
+    description: 'University ID',
+  })
   async findAll(
     @Query() query: QueryMajorDto,
     @Query('universityId', ParseIntPipe) universityId: number,

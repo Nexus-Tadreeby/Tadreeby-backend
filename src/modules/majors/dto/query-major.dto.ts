@@ -5,10 +5,9 @@ import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 export class QueryMajorDto {
 
     @ApiPropertyOptional({ example : 1})
-    @IsOptional()
     @Type(() => Number)
     @IsInt()
-    universityId?: number;
+    universityId!: number;
 
     @ApiPropertyOptional({ example: 'Software' })
     @IsOptional()
