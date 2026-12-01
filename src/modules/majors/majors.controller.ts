@@ -56,6 +56,7 @@ export class MajorsController {
   @ApiOperation({ summary: 'Get active majors by university' })
   async findAll(
     @Query() query: QueryMajorDto,
+    @Query('universityId', ParseIntPipe) universityId: number,
     @Req() req : Request & {
       user?: {role? : string}
     }
@@ -71,6 +72,7 @@ export class MajorsController {
 
     const data = await this.majorsService.findAll({ 
       ...query , 
+      universityId,
       isActive : finalIsActive
      });
 
