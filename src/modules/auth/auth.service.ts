@@ -81,6 +81,9 @@ export class AuthService {
             return {
                 status: EmailAvailabilityStatus.ALREADY_IN_USE,
                 isAcademic: validation.isAcademic,
+                ...(validation.universityName && {
+                    universityName: validation.universityName,
+                }),
                 message: 'This email is already in use.',
             };
         }
@@ -88,6 +91,9 @@ export class AuthService {
         return {
             status: EmailAvailabilityStatus.AVAILABLE,
             isAcademic: validation.isAcademic,
+            ...(validation.universityName && {
+                universityName: validation.universityName,
+            }),
             message: 'Email is available.',
         };
     }
