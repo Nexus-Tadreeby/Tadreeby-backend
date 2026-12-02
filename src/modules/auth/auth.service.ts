@@ -25,6 +25,8 @@ import { RegisterStudentDto } from "../student/dto/register-student.dto";
 import { DeviceDetectionService } from "src/common/services/device-detection.service";
 import { UserStatusService } from "src/common/services/UserStatus.service";
 import { convertBigIntFields } from "src/common/utils/bigint.util";
+import { EmailValidationService } from '../email-validation/email-validation.service';
+
 @Injectable()
 export class AuthService {
     constructor(
@@ -35,6 +37,7 @@ export class AuthService {
         private readonly notificationService: NotificationService,
         private readonly deviceDetectionService: DeviceDetectionService,
         private readonly userStatusService: UserStatusService,
+        private readonly emailValidationService : EmailValidationService,
     ) { }
 
 
@@ -54,11 +57,39 @@ export class AuthService {
 
 
 
-    async checkEmailAvailability(email: string) {
-        const normalizedEmail = email?.trim().toLowerCase();
+    // async checkEmailAvailability(email: string) {
+    //     const normalizedEmail = email?.trim().toLowerCase();
 
-        if (!normalizedEmail) {
-            return { available: false, message: 'Email is required' };
+    //     if (!normalizedEmail) {
+    //         return { available: false, message: 'Email is required' };
+    //     }
+
+    //     const existing = await this.prisma.user.findUnique({
+    //         where: { email: normalizedEmail },
+    //         select: { id: true },
+    //     });
+
+    //     return {
+    //         available: !existing,
+    //         message: existing ? 'This email is already in use.' : 'Email is available.',
+    //     };
+    // }
+
+
+
+    async checkEmailAvailability(email: string) {
+        const normalizedEmail =
+            this.emailValidationService.normalizeEmail(email ?? '');
+
+
+        const validation =
+            this.emailValidationService.validateEmail(normalizedEmail);
+
+        if (!validation.isValid) {
+            return {
+                available: false,
+                ...validation,
+            };
         }
 
         const existing = await this.prisma.user.findUnique({
@@ -68,7 +99,10 @@ export class AuthService {
 
         return {
             available: !existing,
-            message: existing ? 'This email is already in use.' : 'Email is available.',
+            ...validation,
+            message: existing
+                ? 'This email is already in use.'
+                : 'Email is available.',
         };
     }
 

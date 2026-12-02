@@ -33,7 +33,7 @@ export class CompanyTrainerController {
     }
 
     @Get('trainees/:id')
-    @Roles(UserRole.COMPANY_TRAINER)
+    @Roles(UserRole.COMPANY_TRAINER) 
     async getTrainee(@Param('id') id: string, @AuthedUser() user: any) {
         return this.service.getTrainee(Number(id), user.id, user.companyId);
     }

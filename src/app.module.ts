@@ -31,6 +31,7 @@ import { UniversityAdminModule } from './modules/university/admin/university-adm
 import { UniversitySupervisorModule } from './modules/university/supervisor/university-supervisor.module';
 import { FilesModule } from './modules/files/files.module';
 import { MajorsModule } from './modules/majors/majors.module';
+import { EmailValidationModule } from './modules/email-validation/email-validation.module';
 
 @Module({
   imports: [
@@ -63,6 +64,7 @@ import { MajorsModule } from './modules/majors/majors.module';
     CompanyTrainerModule,
     FilesModule,
     MajorsModule,
+    EmailValidationModule
   ],
 
   controllers: [AppController],
