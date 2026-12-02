@@ -26,6 +26,7 @@ import { DeviceDetectionService } from "src/common/services/device-detection.ser
 import { UserStatusService } from "src/common/services/UserStatus.service";
 import { convertBigIntFields } from "src/common/utils/bigint.util";
 import { EmailValidationService } from '../email-validation/email-validation.service';
+import { EmailAvailabilityStatus } from "../email-validation/interfaces/email-validation-result.interface";
 
 @Injectable()
 export class AuthService {
@@ -55,54 +56,39 @@ export class AuthService {
     }
 
 
-
-
-    // async checkEmailAvailability(email: string) {
-    //     const normalizedEmail = email?.trim().toLowerCase();
-
-    //     if (!normalizedEmail) {
-    //         return { available: false, message: 'Email is required' };
-    //     }
-
-    //     const existing = await this.prisma.user.findUnique({
-    //         where: { email: normalizedEmail },
-    //         select: { id: true },
-    //     });
-
-    //     return {
-    //         available: !existing,
-    //         message: existing ? 'This email is already in use.' : 'Email is available.',
-    //     };
-    // }
-
-
-
     async checkEmailAvailability(email: string) {
         const normalizedEmail =
             this.emailValidationService.normalizeEmail(email ?? '');
-
 
         const validation =
             this.emailValidationService.validateEmail(normalizedEmail);
 
         if (!validation.isValid) {
             return {
-                available: false,
-                ...validation,
+                status: EmailAvailabilityStatus.INVALID,
+                isAcademic: validation.isAcademic,
+                message: validation.message,
+                suggestedEmail: validation.suggestedEmail,
             };
         }
 
-        const existing = await this.prisma.user.findUnique({
+        const existingUser = await this.prisma.user.findUnique({
             where: { email: normalizedEmail },
             select: { id: true },
         });
 
+        if (existingUser) {
+            return {
+                status: EmailAvailabilityStatus.ALREADY_IN_USE,
+                isAcademic: validation.isAcademic,
+                message: 'This email is already in use.',
+            };
+        }
+
         return {
-            available: !existing,
-            ...validation,
-            message: existing
-                ? 'This email is already in use.'
-                : 'Email is available.',
+            status: EmailAvailabilityStatus.AVAILABLE,
+            isAcademic: validation.isAcademic,
+            message: 'Email is available.',
         };
     }
 

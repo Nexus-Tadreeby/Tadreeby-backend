@@ -152,17 +152,16 @@ export class EmailValidationService {
     }
 
     private invalid(
-        errorMessage: string,
+        message: string,
         suggestedEmail?: string,
     ): EmailValidationResult {
         return {
             isValid: false,
-            errorMessage,
+            message,
             suggestedEmail,
             isAcademic: false,
         };
     }
-
     private readonly providerAllowedTlds: Record<string, string[]> = {
         gmail: ['com'],
         googlemail: ['com'],
