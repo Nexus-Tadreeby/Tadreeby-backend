@@ -1,6 +1,7 @@
 import {
     BadRequestException,
     Injectable,
+    Logger,
 } from "@nestjs/common";
 import * as argon2 from "argon2";
 import { JwtService } from "@nestjs/jwt";
@@ -22,6 +23,8 @@ export class ForgetPasswordService {
         private readonly jwt: JwtService,
         private readonly emailService: EmailService,
     ) { }
+
+    private readonly logger = new Logger(ForgetPasswordService.name);
 
     private generateResetCode(length = 6): string {
         const chars =
@@ -121,19 +124,25 @@ export class ForgetPasswordService {
             //         "Verification code has been sent.",
             // };
 
-        try {
-            // Build the modern email
-            const html = buildPasswordResetEmail(user, code);
+        // WHY the try/catch was removed: it could never catch anything. The block
+        // called `void this.emailService.sendMail(...)`, so the try completed and
+        // returned before the promise settled; a failure surfaced later as an
+        // unhandled rejection (which crashes Node 24) and the catch below never ran.
+        const html = buildPasswordResetEmail(user, code);
+        const result = await this.emailService.sendMail(
+            user.email,
+            '🔐 Your password reset code',
+            html,
+        );
 
-            // Send with better subject
-            void this.emailService.sendMail(
-                user.email,
-                '🔐 Your password reset code',
-                html,
+        if (!result.ok) {
+            // WHY we do not throw: the code is already persisted in the database, so
+            // the user's reset is still valid. A mail outage must degrade to a logged
+            // error, not a failed reset request. This also stops a provider outage
+            // from taking the endpoint down with it.
+            this.logger.error(
+                `Password reset email to ${user.email} was not sent: ${result.error}`,
             );
-        } catch (error) {
-            console.error(`Failed to send password reset email to ${user.email}`, error);
-       
         }
 
         return {
