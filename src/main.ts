@@ -43,8 +43,9 @@ async function bootstrap() {
 
   app.enableCors({
     origin: [
-      'http://localhost:5173',
-      'https://tadreeby-online.vercel.app',
+      process.env.LOCAL_FRONTEND_URL,
+      process.env.FRONTEND_URL,
+      process.env.SWAGGER_URL,
     ],
     credentials: true,
     methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
