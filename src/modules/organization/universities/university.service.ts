@@ -45,6 +45,63 @@ export class UniversityService {
 
 
 
+  // async findActiveOptions(search?: string) {
+  //   const normalizedSearch = search?.trim();
+
+  //   return this.prisma.university.findMany({
+  //     where: {
+  //       isActive: true,
+  //       ...(normalizedSearch
+  //         ? {
+  //           OR: [
+  //             {
+  //               name: {
+  //                 contains: normalizedSearch,
+  //                 mode: 'insensitive',
+  //               },
+  //             },
+  //             {
+  //               shortCode: {
+  //                 contains: normalizedSearch,
+  //                 mode: 'insensitive',
+  //               },
+  //             },
+  //           ],
+  //         }
+  //         : {}),
+  //     },
+  //     select: {
+  //       id: true,
+  //       name: true,
+  //     },
+  //     orderBy: {
+  //       name: 'asc',
+  //     },
+  //   });
+  // }
+
+
+
+
+  async findActiveOptions() {
+
+    const data = await this.prisma.university.findMany({
+      where : {
+        isActive : true
+      },
+      select : {
+        id : true , 
+        name : true,
+      },
+      orderBy:{
+        id : 'asc'
+      }
+    })
+
+    return data;
+  }
+
+
 
 
 

@@ -1,5 +1,6 @@
 import {
     Injectable,
+    Logger,
     UnauthorizedException,
 } from "@nestjs/common";
 
@@ -25,6 +26,9 @@ import { RegisterStudentDto } from "../student/dto/register-student.dto";
 import { DeviceDetectionService } from "src/common/services/device-detection.service";
 import { UserStatusService } from "src/common/services/UserStatus.service";
 import { convertBigIntFields } from "src/common/utils/bigint.util";
+import { EmailValidationService } from '../email-validation/email-validation.service';
+import { EmailAvailabilityStatus } from "../email-validation/interfaces/email-validation-result.interface";
+
 @Injectable()
 export class AuthService {
     constructor(
@@ -35,7 +39,12 @@ export class AuthService {
         private readonly notificationService: NotificationService,
         private readonly deviceDetectionService: DeviceDetectionService,
         private readonly userStatusService: UserStatusService,
+        private readonly emailValidationService : EmailValidationService,
     ) { }
+
+    // WHY: failures were previously reported with console.* only, which is
+    // unstructured and hard to grep in a host's log viewer.
+    private readonly logger = new Logger(AuthService.name);
 
 
 
@@ -52,23 +61,45 @@ export class AuthService {
     }
 
 
-
-
     async checkEmailAvailability(email: string) {
-        const normalizedEmail = email?.trim().toLowerCase();
+        const normalizedEmail =
+            this.emailValidationService.normalizeEmail(email ?? '');
 
-        if (!normalizedEmail) {
-            return { available: false, message: 'Email is required' };
+        const validation =
+            this.emailValidationService.validateEmail(normalizedEmail);
+
+        if (!validation.isValid) {
+            return {
+                status: EmailAvailabilityStatus.INVALID,
+                isAcademic: validation.isAcademic,
+                message: validation.message,
+                suggestedEmail: validation.suggestedEmail,
+            };
         }
 
-        const existing = await this.prisma.user.findUnique({
+        const existingUser = await this.prisma.user.findUnique({
             where: { email: normalizedEmail },
             select: { id: true },
         });
 
+        if (existingUser) {
+            return {
+                status: EmailAvailabilityStatus.ALREADY_IN_USE,
+                isAcademic: validation.isAcademic,
+                ...(validation.universityName && {
+                    universityName: validation.universityName,
+                }),
+                message: 'This email is already in use.',
+            };
+        }
+
         return {
-            available: !existing,
-            message: existing ? 'This email is already in use.' : 'Email is available.',
+            status: EmailAvailabilityStatus.AVAILABLE,
+            isAcademic: validation.isAcademic,
+            ...(validation.universityName && {
+                universityName: validation.universityName,
+            }),
+            message: 'Email is available.',
         };
     }
 
@@ -266,26 +297,47 @@ export class AuthService {
         //     (s) => s.userAgent === userAgent,
         // );
 
+        // ! TEST ONLY — an email is sent to the logging-in user on EVERY successful
+        // login so the AgentMail pipeline can be exercised end to end. AgentMail Free
+        // allows 100 emails/day, so this must not stay in production.
+        //
+        // To restore the real behaviour, delete this constant and change the `if`
+        // below back to:  if (isNewDevice && activeSessions.length > 0) {
+        const sendLoginAlertOnEveryLogin = true;
 
-        console.time("email");
-
-
-
-
-        if (isNewDevice && activeSessions.length > 0) {
-            void this.emailService.sendMail(
-                user.email,
-                "🔐 New Device Login Detected",
-                buildLoginAlertEmail(
-                    {
-                        id: user.id,
-                        email: user.email,
-                        firstName: user.firstName,
-                    },
-                    deviceInfo,
-                    ipAddress,
-                ),
-            );
+        // WHY the console.time/console.timeEnd pair was removed: it wrapped a
+        // fire-and-forget send, so it always printed ~0ms and told you nothing
+        // about whether the email actually went out.
+        if (
+            sendLoginAlertOnEveryLogin ||
+            (isNewDevice && activeSessions.length > 0)
+        ) {
+            // WHY not `void`: a bare `void` attaches no rejection handler, so any
+            // send failure became an unhandled rejection. Node 24 exits the process
+            // on unhandled rejections, which turned one bad SMTP connection into a
+            // 502 for every user mid-login. sendMail() no longer rejects, and the
+            // .catch() is kept as a hard guarantee so a future edit cannot
+            // reintroduce the crash.
+            this.emailService
+                .sendMail(
+                    user.email,
+                    "🔐 New Device Login Detected",
+                    buildLoginAlertEmail(
+                        {
+                            id: user.id,
+                            email: user.email,
+                            firstName: user.firstName,
+                        },
+                        deviceInfo,
+                        ipAddress,
+                    ),
+                )
+                .catch((error) =>
+                    this.logger.error(
+                        `Failed to send new-device login alert to ${user.email}`,
+                        error,
+                    ),
+                );
         }
 
         // void this.emailService.sendMail(
@@ -295,8 +347,6 @@ export class AuthService {
         // );
 
 
-
-        console.timeEnd("email");
 
         const accessToken = this.jwt.sign(
             {

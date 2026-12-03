@@ -37,15 +37,19 @@ import { RolesGuard } from 'src/common/guards/roles.guard';
 import { StudentRestrictedGuard } from 'src/common/guards/student-restricted.guard';
 import { Roles } from 'src/common/decorators/roles.decorator';
 import { AuthedUser } from 'src/common/decorators/authedUser.decorator';
+import { IsPublic } from 'src/common/decorators/isPublic.decorator';
+
 
 @ApiTags('Universities')
-@ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RolesGuard, StudentRestrictedGuard)
+// @ApiBearerAuth()
+// @UseGuards(JwtAuthGuard, RolesGuard, StudentRestrictedGuard)
 @Controller('universities')
 export class UniversityController {
   constructor(private readonly universityService: UniversityService) { }
 
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard, StudentRestrictedGuard)
   @Get()
   @Roles([UserRole.SUPER_ADMIN, UserRole.UNIVERSITY_ADMIN, UserRole.UNIVERSITY_SUPERVISOR])
   @ApiOperation({
@@ -117,7 +121,8 @@ export class UniversityController {
   }
 
 
-
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard, StudentRestrictedGuard)
   @Post("create-university")
   @Roles(UserRole.SUPER_ADMIN)
   @ApiOperation({ summary: 'Create a new university' })
@@ -153,7 +158,40 @@ export class UniversityController {
   }
 
 
+  // @Get('options')
+  // @IsPublic(true)
+  // @ApiOperation({
+  //   summary: 'Get active universities for selection',
+  // })
+  // async findActiveOptions(
+  //   @Query('search') search?: string,
+  // ) {
+  //   const data = await this.universityService.findActiveOptions(search);
 
+  //   return {
+  //     success: true,
+  //     data,
+  //   };
+  // }
+
+  @Get('options')
+  @IsPublic(true)
+  @ApiOperation({
+    summary: 'Get active universities for selection',
+  })
+  async findActiveOptions() {
+    const data = await this.universityService.findActiveOptions();
+
+    return {
+      success: true,
+      data,
+    };
+  }
+
+
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard, StudentRestrictedGuard)
   @Get(':id')
   @Roles([UserRole.SUPER_ADMIN, UserRole.UNIVERSITY_ADMIN, UserRole.UNIVERSITY_SUPERVISOR])
   @ApiOperation({ summary: 'Get university by ID with details' })
@@ -183,6 +221,9 @@ export class UniversityController {
     };
   }
 
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard, StudentRestrictedGuard)
   @Get(':id/statistics')
   @Roles([UserRole.SUPER_ADMIN, UserRole.UNIVERSITY_ADMIN])
   @ApiOperation({ summary: 'Get university statistics' })
@@ -209,6 +250,9 @@ export class UniversityController {
     };
   }
 
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard, StudentRestrictedGuard)
   @Patch(':id')
   @Roles([UserRole.SUPER_ADMIN, UserRole.UNIVERSITY_ADMIN])
   @ApiOperation({ summary: 'Update university' })
@@ -249,6 +293,9 @@ export class UniversityController {
     };
   }
 
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard, StudentRestrictedGuard)
   @Patch(':id/deactivate')
   @Roles(UserRole.SUPER_ADMIN)
   @HttpCode(HttpStatus.OK)
@@ -283,6 +330,8 @@ export class UniversityController {
 
 
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard, StudentRestrictedGuard)
   @Get('search')
   @ApiOperation({
     summary: 'Search universities by name or shortCode',
@@ -341,7 +390,6 @@ export class UniversityController {
       throw new BadRequestException('Search query "q" is required');
     }
 
-    // ✅ Convert and validate page and limit
     const pageNumber = page ? parseInt(page, 10) : 1;
     const limitNumber = limit ? parseInt(limit, 10) : 10;
 
@@ -368,7 +416,8 @@ export class UniversityController {
   }
 
 
-
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard, StudentRestrictedGuard)
   @Patch(':id/activate')
   @Roles(UserRole.SUPER_ADMIN)
   @HttpCode(HttpStatus.OK)
@@ -399,6 +448,8 @@ export class UniversityController {
     };
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard, StudentRestrictedGuard)
   @Delete(':id')
   @Roles(UserRole.SUPER_ADMIN)
   @HttpCode(HttpStatus.NO_CONTENT)

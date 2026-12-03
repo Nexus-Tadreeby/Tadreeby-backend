@@ -19,8 +19,14 @@ export class RegisterStudentDto {
     @ApiProperty()
     email!: string;
 
-    @ApiProperty()
-    major!: string;
+    // @ApiProperty()
+    // major!: string;
+
+    @ApiProperty({
+        example: 1,
+        description: 'ID of the selected major',
+    })
+    majorId!: number;
 
     @ApiProperty()
     password!: string;

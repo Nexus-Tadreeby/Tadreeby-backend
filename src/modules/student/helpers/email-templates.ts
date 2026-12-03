@@ -264,7 +264,10 @@ export function buildApplicationApprovedEmail(
     </div>
 
     <div style="margin-top: 28px; text-align: center;">
-      <a href="http://localhost:5173/student/profile" 
+      <!-- WHY ${loginUrl}: this button used to hardcode http://localhost:5173, so in
+           production every "Login to Your Account" click went nowhere. The loginUrl
+           argument was already being passed to this function and then ignored. -->
+      <a href="${loginUrl}" 
          style="background: #16a34a; color: #ffffff; padding: 14px 40px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: 700; font-size: 17px; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35); border: 1px solid #16a34a; min-width: 160px;">
         Login to Your Account
       </a>
@@ -310,7 +313,9 @@ export function buildApplicationReceivedEmail(
     </div>
 
     <div style="margin-top: 28px; text-align: center;">
-      <a href="http://localhost:5173/student/profile" 
+      <!-- WHY ${profileUrl}: was hardcoded to http://localhost:5173, which is
+           unreachable from a real inbox. The profileUrl argument existed and was unused. -->
+      <a href="${profileUrl}" 
          style="background: #2563eb; color: #ffffff; padding: 14px 40px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: 700; font-size: 17px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35); border: 1px solid #2563eb; min-width: 160px;">
         View My Profile
       </a>
@@ -365,7 +370,9 @@ export function buildApplicationRejectedEmail(
     </div>
 
     <div style="margin-top: 28px; text-align: center;">
-      <a href="http://localhost:5173/student/profile" 
+      <!-- WHY ${profileUrl}: was hardcoded to http://localhost:5173, so the
+           "re-upload documents" call to action was dead in production. -->
+      <a href="${profileUrl}" 
          style="background: #dc2626; color: #ffffff; padding: 14px 40px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: 700; font-size: 17px; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35); border: 1px solid #dc2626; min-width: 160px;">
         Update & Re-upload Documents
       </a>

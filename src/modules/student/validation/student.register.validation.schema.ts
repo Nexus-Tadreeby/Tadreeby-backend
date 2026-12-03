@@ -14,7 +14,8 @@ export const studentRegisterSchema = z.object({
     firstName: nameSchema,
     lastName: nameSchema,
     phone: phoneSchema,
-    major: z.string().min(1),
+    // major: z.string().min(1),
+    majorId: z.coerce.number().int().positive(),
     universityId: z.coerce.number().int(),
     studentNumber: z.coerce.number().int()
         .min(100000, 'Student number must be at least 6 digits')

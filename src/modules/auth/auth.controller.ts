@@ -72,7 +72,7 @@ export class AuthController {
                 confirmPassword: { type: 'string', example: 'S3cure@Tadreeby2026' },
                 universityId: { type: 'number', example: 1 },
                 studentNumber: { type: 'number', example: 20200970 },
-                major: { type: 'string', example: 'Software Engineering' },
+                majorId: { type: 'number', example: 1 },
                 verificationDocument: {
                     type: 'string',
                     format: 'binary',
@@ -108,6 +108,7 @@ export class AuthController {
     }
 
 
+    
     @IsPublic()
     @Post('check-email')
     @ApiOperation({ summary: 'Check if email is available for registration' })

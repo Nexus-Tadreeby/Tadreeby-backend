@@ -11,12 +11,14 @@ import { NotificationModule } from '../notification/notification.module';
 import { ForgetPasswordService } from './forget-password.service';
 import { DeviceDetectionService } from 'src/common/services/device-detection.service';
 import { UserStatusService } from 'src/common/services/UserStatus.service';
+import { EmailValidationModule } from '../email-validation/email-validation.module';
 
 @Module({
   imports: [
     DatabaseModule,
     StudentModule,
     EmailModule,
+    EmailValidationModule,
     NotificationModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],
